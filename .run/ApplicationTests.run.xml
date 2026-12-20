@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ApplicationTests" type="JUnit" factoryName="JUnit">
+    <module name="rdpproxy"/>
+    <option name="PACKAGE_NAME" value="io.github.connellite.rdpproxy"/>
+    <option name="TEST_OBJECT" value="package"/>
+    <option name="VM_PARAMETERS" value="-Djava.awt.headless=true -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw"/>
+    <method v="2">
+      <option name="Make" enabled="true"/>
+    </method>
+  </configuration>
+</component>

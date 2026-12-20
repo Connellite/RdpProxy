@@ -40,7 +40,7 @@ Use Windows x64, GraalVM JDK 25 with `native-image`, MSVC, and the Windows SDK. 
 ```powershell
 .\mvnw.cmd clean package
 & "$env:JAVA_HOME/bin/java.exe" -agentlib:native-image-agent=config-output-dir=target/classes/META-INF/native-image/rdpproxy-trace -jar target/rdpproxy-1.0.0.jar --rdpproxy.data-dir=target/trace-data
-.\mvnw.cmd package -Pnative
+.\mvnw.cmd package -Pnative -DskipTests
 .\target\RdpProxy.exe
 ```
 

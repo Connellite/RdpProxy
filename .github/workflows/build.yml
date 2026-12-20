@@ -44,7 +44,7 @@ jobs:
           distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build application JAR
+      - name: Run tests and build application JAR
         run: .\mvnw -B clean package
 
       - name: Collect JavaFX metadata for Native Image
@@ -69,7 +69,7 @@ jobs:
           }
 
       - name: Build native executable
-        run: .\mvnw -B package -Pnative
+        run: .\mvnw -B package -Pnative -DskipTests
 
       - name: Locate executable
         id: find_exe
@@ -81,6 +81,28 @@ jobs:
 
           # Export for later steps
           echo "exe_path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+
+      - name: Verify native window and SQLite
+        shell: pwsh
+        run: |
+          $dir = New-Item -ItemType Directory -Path target/native-check -Force
+          $app = Start-Process -FilePath (Resolve-Path target/RdpProxy.exe) -WorkingDirectory $dir.FullName -PassThru
+          try {
+            for ($i = 0; $i -lt 100; $i++) {
+              Start-Sleep -Milliseconds 300
+              $app.Refresh()
+              if ($app.HasExited -or $app.MainWindowTitle -eq 'RdpProxy') { break }
+            }
+            if ($app.HasExited -or !$app.Responding -or $app.MainWindowTitle -ne 'RdpProxy') {
+              throw 'Native JavaFX window did not open'
+            }
+            if (!$app.CloseMainWindow() -or !$app.WaitForExit(10000) -or $app.ExitCode -ne 0) {
+              throw 'Native app failed to close'
+            }
+            Get-Item -LiteralPath target/native-check/data/rdpproxy.db -ErrorAction Stop
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
 
       - name: Install Inno Setup
         run: choco install innosetup -y
