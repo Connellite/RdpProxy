@@ -126,6 +126,30 @@
 
       <build>
         <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <version>3.6.2</version>
+            <executions>
+              <execution>
+                <id>check-native-jdk</id>
+                <phase>validate</phase>
+                <goals><goal>enforce</goal></goals>
+                <configuration>
+                  <rules>
+                    <requireJavaVersion>
+                      <version>[25,)</version>
+                      <message>Spring Boot 4 native images require GraalVM JDK 25 or newer. Set JAVA_HOME and the IDE Maven runner to GraalVM 25.</message>
+                    </requireJavaVersion>
+                    <requireFilesExist>
+                      <files><file>${java.home}/bin/native-image.cmd</file></files>
+                      <message>Run Maven with GraalVM JDK 25 or newer for Windows, including Native Image.</message>
+                    </requireFilesExist>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
           <!-- Capture JavaFX JNI, reflection and resource lookups before Spring AOT. -->
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
@@ -165,7 +189,7 @@
               <mainClass>${main.class}</mainClass>
 
               <imageName>RdpProxy</imageName>
-              <!-- Use a filesystem directory so GraalVM 24 resolves .classdata relative to its JSON on Windows. -->
+              <!-- Resolve .classdata relative to the agent configuration on Windows. -->
               <configFiles>
                 <configFile>${javafx.trace.dir}</configFile>
               </configFiles>
