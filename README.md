@@ -35,9 +35,9 @@ After building the JAR, run `.\installer\package-runtime.ps1` to create a Window
 
 ## GraalVM Native Image
 
-Spring Boot 4 [requires GraalVM JDK 25 or newer](https://docs.spring.io/spring-boot/4.0/system-requirements.html#system-requirements.graal) for Native Image. The Java 21 compiler target applies to JVM bytecode. A native executable built with GraalVM 24 must be rebuilt.
+This project uses [Spring Boot 3.5](https://docs.spring.io/spring-boot/3.5/system-requirements.html) with GraalVM Community JDK 24 for Windows Native Image. The JVM bytecode target remains Java 21.
 
-Use Windows x64, GraalVM JDK 25 with `native-image`, MSVC, and the Windows SDK. Open an x64 developer shell, point `JAVA_HOME` and `GRAALVM_HOME` to the same GraalVM installation, and put its `bin` directory first on `PATH`. If building in IntelliJ IDEA, select that JDK for the Maven runner. Run these commands from the project root with an interactive Windows desktop.
+Use Windows x64, GraalVM JDK 24 with `native-image`, MSVC, and the Windows SDK. Open an x64 developer shell, point `JAVA_HOME` and `GRAALVM_HOME` to the same GraalVM installation, and put its `bin` directory first on `PATH`. If building in IntelliJ IDEA, select that JDK for the Maven runner. Run these commands from the project root with an interactive Windows desktop.
 
 ```powershell
 .\mvnw.cmd -version

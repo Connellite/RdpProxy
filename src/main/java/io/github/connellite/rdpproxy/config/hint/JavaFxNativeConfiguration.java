@@ -19,7 +19,7 @@ public class JavaFxNativeConfiguration {
         @Override
         public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
             hints.reflection().registerType(App.Window.class, MemberCategory.INVOKE_PUBLIC_CONSTRUCTORS);
-            hints.reflection().registerType(MainController.class, MemberCategory.ACCESS_DECLARED_FIELDS,
+            hints.reflection().registerType(MainController.class, MemberCategory.DECLARED_FIELDS,
                     MemberCategory.INVOKE_DECLARED_METHODS);
             // FXMLLoader constructs these types and resolves their properties by name.
             for (Class<?> type : new Class<?>[] {
