@@ -51,6 +51,16 @@ public class JavaFxNativeConfiguration {
                 }
             }
             hints.reflection().registerType(TypeReference.of("com.sun.javafx.reflect.Trampoline"), CATEGORIES);
+            // Software Prism loads Decora peers by name, including ComboBox drop shadows.
+            for (String root : new String[] {
+                    "com.sun.scenario.effect.impl.sw", "com.sun.scenario.effect.impl.prism"
+            }) {
+                for (String name : scanner.findImplementations(root, Object.class)) {
+                    TypeReference type = TypeReference.of(name);
+                    hints.reflection().registerType(type, CATEGORIES);
+                    hints.jni().registerType(type, CATEGORIES);
+                }
+            }
             hints.resources().registerPattern("fxml/*.fxml");
             hints.resources().registerPattern("css/*.css");
             // JavaFX extracts its Windows libraries from the classpath at runtime.
