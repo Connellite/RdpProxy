@@ -43,20 +43,24 @@ public final class TunnelService implements AutoCloseable {
 
         void bind(InetSocketAddress local) {
             log.debug("Binding TCP listener");
-            var listener = new ServerBootstrap().group(loops).channel(NioServerSocketChannel.class)
-                .childOption(ChannelOption.AUTO_READ, false)
-                .childOption(ChannelOption.TCP_NODELAY, true)
-                .childHandler(new ChannelInitializer<>() {
-                    @Override protected void initChannel(Channel client) {
-                        channels.add(client);
-                        if (current == Run.this) connect(client);
-                    }
-                }).bind(local);
-            channels.add(listener.channel());
-            listener.addListener(done -> {
-                if (!done.isSuccess()) fail(done.cause());
-                else started.complete(((InetSocketAddress) listener.channel().localAddress()).getPort());
-            });
+            try {
+                var listener = new ServerBootstrap().group(loops).channelFactory(NioServerSocketChannel::new)
+                    .childOption(ChannelOption.AUTO_READ, false)
+                    .childOption(ChannelOption.TCP_NODELAY, true)
+                    .childHandler(new ChannelInitializer<>() {
+                        @Override protected void initChannel(Channel client) {
+                            channels.add(client);
+                            if (current == Run.this) connect(client);
+                        }
+                    }).bind(local);
+                channels.add(listener.channel());
+                listener.addListener(done -> {
+                    if (!done.isSuccess()) fail(done.cause());
+                    else started.complete(((InetSocketAddress) listener.channel().localAddress()).getPort());
+                });
+            } catch (Throwable error) {
+                fail(error);
+            }
         }
 
         void fail(Throwable error) {
@@ -74,7 +78,7 @@ public final class TunnelService implements AutoCloseable {
             socks.setConnectTimeoutMillis(TIMEOUT);
             var target = InetSocketAddress.createUnresolved(Settings.host(settings.target()),
                 Integer.parseInt(settings.targetPort()));
-            var remote = new Bootstrap().group(loop).channel(NioSocketChannel.class)
+            var remote = new Bootstrap().group(loop).channelFactory(NioSocketChannel::new)
                 .resolver(NoopAddressResolverGroup.INSTANCE)
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, TIMEOUT)
                 .option(ChannelOption.TCP_NODELAY, true)

@@ -169,6 +169,17 @@
               <configFiles>
                 <configFile>${javafx.trace.dir}</configFile>
               </configFiles>
+              <metadataRepository>
+                <enabled>true</enabled>
+                <dependencies>
+                  <!-- fix: java.lang.NoClassDefFoundError: Could not initialize class io.netty.buffer.ByteBufAllocator -->
+                  <dependency>
+                    <groupId>io.netty</groupId>
+                    <artifactId>netty-buffer</artifactId>
+                    <excluded>true</excluded>
+                  </dependency>
+                </dependencies>
+              </metadataRepository>
               <buildArgs>
                 <!-- Optimization level: balanced build time and runtime performance -->
                 <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
