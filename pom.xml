@@ -213,6 +213,29 @@
               </execution>
             </executions>
           </plugin>
+          <!-- Stamps installer/assets/logo.ico onto the native executable. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>set-exe-icon</id>
+                <phase>package</phase>
+                <goals><goal>run</goal></goals>
+                <configuration>
+                  <target>
+                    <exec executable="powershell.exe" failonerror="true">
+                      <arg value="-NoProfile"/>
+                      <arg value="-ExecutionPolicy"/>
+                      <arg value="Bypass"/>
+                      <arg value="-File"/>
+                      <arg value="${project.basedir}/installer/set-exe-icon.ps1"/>
+                    </exec>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
         </plugins>
       </build>
     </profile>
