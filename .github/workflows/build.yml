@@ -11,11 +11,6 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
-    env:
-      SPRING_DATASOURCE_JDBCURL: ${{ secrets.SPRING_DATASOURCE_JDBCURL }}
-      SPRING_DATASOURCE_USERNAME: ${{ secrets.SPRING_DATASOURCE_USERNAME }}
-      SPRING_DATASOURCE_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
-
     steps:
       - uses: actions/checkout@v6
         with:
@@ -49,25 +44,29 @@ jobs:
           distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Embed datasource credentials for a locally hosted database instance.
-      # If the database is hosted behind a service,
-      # remove this and load credentials from that service.
-      - name: Generate application-prod.yml
-        shell: pwsh
-        run: |
-          @"
-          spring:
-            datasource:
-              jdbcUrl: ${{ secrets.SPRING_DATASOURCE_JDBCURL }}
-              username: ${{ secrets.SPRING_DATASOURCE_USERNAME }}
-              password: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
-          "@ | Out-File -Encoding utf8 src/main/resources/application-prod.yml
-
-      - name: Build and test
+      - name: Build application JAR
         run: .\mvnw -B clean package
 
-      - name: Run tracing agent
-        run: .\mvnw -B test -Pnative-trace
+      - name: Collect JavaFX metadata for Native Image
+        shell: pwsh
+        run: |
+          $jar = Get-Item target/rdpproxy-*.jar
+          $app = Start-Process -FilePath "$env:JAVA_HOME/bin/java.exe" -WindowStyle Hidden -PassThru -ArgumentList @(
+            '-agentlib:native-image-agent=config-output-dir=target/classes/META-INF/native-image/rdpproxy-trace',
+            '-jar', $jar.FullName, '--rdpproxy.data-dir=target/trace-data'
+          )
+          try {
+            for ($i = 0; $i -lt 150; $i++) {
+              Start-Sleep -Milliseconds 400
+              $app.Refresh()
+              if ($app.HasExited -or $app.MainWindowTitle -eq 'RdpProxy') { break }
+            }
+            if ($app.HasExited -or !$app.CloseMainWindow() -or !$app.WaitForExit(30000) -or $app.ExitCode -ne 0) {
+              throw 'JavaFX metadata collection failed'
+            }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
 
       - name: Build native executable
         run: .\mvnw -B package -Pnative
@@ -76,12 +75,7 @@ jobs:
         id: find_exe
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path target -Filter *.exe -Recurse -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-          if (!$exe) {
-            Write-Error "Native executable not found in target directory"
-            exit 1
-          }
+          $exe = Get-Item -LiteralPath target/RdpProxy.exe -ErrorAction Stop
 
           Write-Host "Found executable: $($exe.FullName)"
 

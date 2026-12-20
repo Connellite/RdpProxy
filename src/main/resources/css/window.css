@@ -1,0 +1,16 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+    -fx-background-color: #f0f0f0;
+}
+.group {
+    -fx-padding: 21 18 16 13;
+    -fx-border-color: #bcbcbc;
+    -fx-border-insets: 3 0 0 0;
+}
+.caption { -fx-background-color: #f0f0f0; -fx-padding: 0 5; }
+.button, .combo-box { -fx-pref-height: 32; -fx-background-radius: 2; }
+.button { -fx-pref-width: 88; }
+.text-field { -fx-pref-height: 28; -fx-background-radius: 1; }
+.error { -fx-text-fill: #a12118; -fx-font-size: 12px; }
+#status:running { -fx-text-fill: #166337; }

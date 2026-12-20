@@ -1,6 +1,6 @@
-#define MyAppName "Example"
+#define MyAppName "RdpProxy"
 #define MyAppVersion "1.0.0"
-#define MyAppExeName "Example.exe"
+#define MyAppExeName "RdpProxy.exe"
 
 [Setup]
 SourceDir=..
@@ -9,24 +9,24 @@ OutputDir=target
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 
-// No admin privilege installation
+; No admin privilege installation
 PrivilegesRequired=lowest
 
-// Enable selected pages
+; Enable selected pages
 DisableWelcomePage=no
 DisableFinishedPage=no
 
-// Output properties
+; Output properties
 DefaultDirName={localappdata}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 OutputBaseFilename={#MyAppName} Desktop Installer
 
-// Compression properties
+; Compression properties
 Compression=lzma2
 SolidCompression=yes
 LZMANumBlockThreads=2
 
-// Assets
+; Assets
 WizardImageFile=installer\assets\banner.bmp
 WizardSmallImageFile=installer\assets\logo.bmp
 SetupIconFile=installer\assets\logo.ico
@@ -50,11 +50,11 @@ FinishedHeadingLabel=Completed the {#MyAppName} {#MyAppVersion} Setup Wizard
 Source: "target\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{userdesktop}\Example"; Filename: "{app}\example.exe"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{userdesktop}\RdpProxy"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var

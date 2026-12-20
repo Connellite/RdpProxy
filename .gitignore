@@ -44,3 +44,5 @@ src/main/resources/application-*.yml
 
 ### GraalVM metadata ###
 **/META-INF/native-image/reachability-metadata.json
+
+/data/

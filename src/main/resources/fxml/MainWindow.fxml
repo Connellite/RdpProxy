@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="12" prefWidth="558" stylesheets="@../css/window.css">
+    <padding><Insets top="12" right="10" bottom="10" left="10"/></padding>
+    <VBox fx:id="fields" spacing="12">
+        <StackPane styleClass="group">
+            <VBox spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label text="%listen" prefWidth="168"/>
+                    <TextField fx:id="local" HBox.hgrow="ALWAYS" minWidth="60"/>
+                    <Label text=":"/>
+                    <TextField fx:id="localPort" prefWidth="66" maxWidth="66"/>
+                </HBox>
+            </VBox>
+            <Label text="%local" StackPane.alignment="TOP_LEFT" translateY="-30" styleClass="caption"/>
+        </StackPane>
+        <StackPane styleClass="group">
+            <VBox spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label text="%server" prefWidth="100"/>
+                    <TextField fx:id="target" HBox.hgrow="ALWAYS" minWidth="60"/>
+                    <Label text=":"/>
+                    <TextField fx:id="targetPort" prefWidth="66" maxWidth="66"/>
+                </HBox>
+            </VBox>
+            <Label text="%target" StackPane.alignment="TOP_LEFT" translateY="-30" styleClass="caption"/>
+        </StackPane>
+        <StackPane styleClass="group">
+            <VBox spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label text="%address" prefWidth="100"/>
+                    <TextField fx:id="proxy" HBox.hgrow="ALWAYS" minWidth="60"/>
+                    <Label text=":"/>
+                    <TextField fx:id="proxyPort" prefWidth="66" maxWidth="66"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="%user" minWidth="70"/>
+                    <TextField fx:id="user" HBox.hgrow="ALWAYS" prefWidth="140"/>
+                    <Region prefWidth="16"/>
+                    <Label text="%password" minWidth="70"/>
+                    <PasswordField fx:id="password" HBox.hgrow="ALWAYS" prefWidth="160"/>
+                </HBox>
+            </VBox>
+            <Label text="%proxy" StackPane.alignment="TOP_LEFT" translateY="-30" styleClass="caption"/>
+        </StackPane>
+    </VBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="start" text="%start" onAction="#start" defaultButton="true"/>
+        <Button fx:id="stop" text="%stop" onAction="#stop"/>
+        <Button fx:id="close" text="%close" onAction="#close"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label text="%language"/>
+        <ComboBox fx:id="language" prefWidth="116"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="%status"/>
+        <Label fx:id="status" minWidth="-Infinity"/>
+        <Label fx:id="error" wrapText="true" styleClass="error" HBox.hgrow="ALWAYS"/>
+    </HBox>
+</VBox>
