@@ -9,7 +9,7 @@ logging:
   level:
     io.github.connellite.rdpproxy: INFO
   file:
-    name: "${LOCALAPPDATA:${java.io.tmpdir}}/RdpProxy/rdpproxy.log"
+    name: logs/rdpproxy.log
   logback:
     rollingpolicy:
       max-file-size: 5MB

@@ -56,6 +56,6 @@ The installer is written to `target\RdpProxy Desktop Installer.exe`. It installs
 
 ## Diagnostics
 
-Spring Boot writes application logs to `%LOCALAPPDATA%\RdpProxy\rdpproxy.log`. If `LOCALAPPDATA` is unset, the base directory defaults to `java.io.tmpdir`. The application package logs at INFO by default. To see debug messages, pass `--logging.level.io.github.connellite.rdpproxy=DEBUG`.
+Spring Boot writes application logs to `logs/rdpproxy.log` relative to the working directory, next to the `data` folder. The application package logs at INFO by default. To see debug messages, pass `--logging.level.io.github.connellite.rdpproxy=DEBUG`.
 
 If the window fails to open, check the last startup sequence and any exception stack trace. If there are no new entries, the failure may have happened before Spring Boot initialized logging.
