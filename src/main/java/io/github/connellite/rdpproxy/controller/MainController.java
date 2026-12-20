@@ -11,6 +11,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -51,6 +52,7 @@ public final class MainController {
     public CompletableFuture<Void> show(Stage window) {
         stage = window;
         stage.setResizable(false);
+        setIcons(stage);
         stage.setOnCloseRequest(event -> {
             event.consume();
             close();
@@ -184,6 +186,7 @@ public final class MainController {
                     var cancel = new ButtonType(messages.cancel(), ButtonBar.ButtonData.CANCEL_CLOSE);
                     var alert = new Alert(Alert.AlertType.WARNING, messages.saveFailed(), discard, cancel);
                     alert.initOwner(stage);
+                    alert.setOnShown(event -> setIcons((Stage) alert.getDialogPane().getScene().getWindow()));
                     alert.setTitle(messages.title());
                     alert.setHeaderText(null);
                     if (alert.showAndWait().orElse(cancel) != discard) {
@@ -196,5 +199,22 @@ public final class MainController {
                 log.debug("Closing main window");
                 stage.hide();
             }, Platform::runLater);
+    }
+
+    private static void setIcons(Stage target) {
+        target.getIcons().setAll(
+                loadIcon("/icons/logo-16.png"),
+                loadIcon("/icons/logo-32.png"),
+                loadIcon("/icons/logo-48.png"),
+                loadIcon("/icons/logo.png"));
+    }
+
+    private static Image loadIcon(String path) {
+        try (var stream = MainController.class.getResourceAsStream(path)) {
+            if (stream == null) throw new IllegalStateException("Missing window icon " + path);
+            return new Image(stream);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
     }
 }

@@ -214,6 +214,7 @@
                 <buildArg>-H:IncludeLocales=en,ru,zh</buildArg>
                 <buildArg>-H:IncludeResourceBundles=i18n.messages</buildArg>
                 <buildArg>-H:IncludeResources=application.*\.yml</buildArg>
+                <buildArg>-H:IncludeResources=icons/.*\.png</buildArg>
               </buildArgs>
             </configuration>
 
