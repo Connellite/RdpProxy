@@ -6,8 +6,20 @@
 SourceDir=..
 OutputDir=target
 
+AppId={{A7C4E2B1-9D58-4F06-8E3A-1B6C9D204F75}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+AppPublisher=io.github.connellite
+AppCopyright=Copyright (c) io.github.connellite
+UninstallDisplayName={#MyAppName}
+UninstallDisplayIcon={app}\{#MyAppExeName}
+VersionInfoVersion={#MyAppVersion}.0
+VersionInfoCompany=io.github.connellite
+VersionInfoDescription={#MyAppName} Setup
+VersionInfoProductName={#MyAppName}
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+CloseApplications=yes
 
 // No admin privilege installation
 PrivilegesRequired=lowest

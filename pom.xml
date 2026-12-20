@@ -213,7 +213,7 @@
               </execution>
             </executions>
           </plugin>
-          <!-- Stamps installer/assets/logo.ico onto the native executable. -->
+          <!-- Stamps installer/assets/logo.ico and VERSIONINFO onto the native executable. -->
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-antrun-plugin</artifactId>
