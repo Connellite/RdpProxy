@@ -7,7 +7,7 @@ rdpproxy:
 
 logging:
   level:
-    io.github.connellite.rdpproxy: DEBUG
+    io.github.connellite.rdpproxy: INFO
   file:
     name: "${LOCALAPPDATA:${java.io.tmpdir}}/RdpProxy/rdpproxy.log"
   logback:

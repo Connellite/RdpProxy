@@ -199,6 +199,8 @@
                   as a GUI application instead of a console application (no console at runtime)
                 -->
                 <buildArg>-H:NativeLinkerOption=/SUBSYSTEM:WINDOWS</buildArg>
+                <!-- Temporary console build for diagnosing failures before Spring logging starts. -->
+                <!-- <buildArg>-H:NativeLinkerOption=/SUBSYSTEM:CONSOLE</buildArg> -->
 
                 <!--
                   Overrides the default entry point expected by the Windows GUI subsystem.
