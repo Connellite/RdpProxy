@@ -4,6 +4,8 @@ import io.github.connellite.rdpproxy.entity.Settings;
 
 import javax.sql.DataSource;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
@@ -11,6 +13,7 @@ import java.util.concurrent.*;
 
 @Repository
 public final class SettingsRepository implements AutoCloseable {
+    private static final Logger log = LoggerFactory.getLogger(SettingsRepository.class);
     private final DataSource dataSource;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
@@ -20,6 +23,7 @@ public final class SettingsRepository implements AutoCloseable {
 
     public CompletableFuture<Settings> load() {
         return CompletableFuture.supplyAsync(() -> {
+            log.debug("Opening SQLite settings database");
             try (var db = dataSource.getConnection(); var sql = db.createStatement()) {
                 sql.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS settings (
@@ -28,6 +32,7 @@ public final class SettingsRepository implements AutoCloseable {
                       proxyPort TEXT NOT NULL, username TEXT NOT NULL, password TEXT NOT NULL, language TEXT NOT NULL)
                     """);
                 try (var row = sql.executeQuery("SELECT * FROM settings WHERE id=1")) {
+                    log.debug("Settings table ready");
                     if (!row.next()) return Settings.defaults();
                     return new Settings(row.getString("local"), row.getString("localPort"),
                         row.getString("target"), row.getString("targetPort"),
@@ -42,6 +47,7 @@ public final class SettingsRepository implements AutoCloseable {
 
     public CompletableFuture<Void> save(Settings s) {
         return CompletableFuture.runAsync(() -> {
+            log.debug("Saving settings");
             try (var db = dataSource.getConnection(); var sql = db.prepareStatement("""
                 INSERT OR REPLACE INTO settings
                 (id,local,localPort,target,targetPort,proxy,proxyPort,username,password,language)
@@ -53,7 +59,9 @@ public final class SettingsRepository implements AutoCloseable {
                     sql.setString(i++, value);
                 }
                 sql.executeUpdate();
+                log.debug("Settings saved");
             } catch (SQLException ex) {
+                log.warn("SQLite write failed, code={}", ex.getErrorCode());
                 throw new CompletionException(ex);
             }
         }, worker);

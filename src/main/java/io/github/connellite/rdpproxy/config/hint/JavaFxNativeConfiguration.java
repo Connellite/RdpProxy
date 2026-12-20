@@ -31,6 +31,10 @@ public class JavaFxNativeConfiguration {
             }
             hints.resources().registerPattern("fxml/*.fxml");
             hints.resources().registerPattern("css/*.css");
+            // JavaFX extracts its Windows libraries from the classpath at runtime.
+            hints.resources().registerPattern("*.dll");
+            // JavaFX 22 MethodUtil reads this class as bytes through its own class loader.
+            hints.resources().registerPattern("com/sun/javafx/reflect/Trampoline.class");
         }
     }
 

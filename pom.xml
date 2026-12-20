@@ -122,6 +122,33 @@
 
       <build>
         <plugins>
+          <!-- Capture JavaFX JNI, reflection and resource lookups before Spring AOT. -->
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.5.0</version>
+            <executions>
+              <execution>
+                <id>trace-javafx</id>
+                <phase>process-classes</phase>
+                <goals><goal>exec</goal></goals>
+                <configuration>
+                  <executable>${java.home}/bin/java.exe</executable>
+                  <timeout>120000</timeout>
+                  <arguments>
+                    <argument>-agentlib:native-image-agent=config-output-dir=target/classes/META-INF/native-image/rdpproxy-trace,experimental-class-define-support</argument>
+                    <argument>--enable-native-access=ALL-UNNAMED</argument>
+                    <argument>-Drdpproxy.trace=true</argument>
+                    <argument>-classpath</argument>
+                    <classpath/>
+                    <argument>${main.class}</argument>
+                    <argument>--rdpproxy.data-dir=target/trace-data</argument>
+                    <argument>--logging.file.name=target/trace-data/trace.log</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
           <!--
               Builds the GraalVM native image using AOT output and generated metadata.
               Produces a standalone executable.

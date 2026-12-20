@@ -13,16 +13,20 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.concurrent.CompletableFuture;
 
 import io.github.connellite.rdpproxy.i18n.Messages.Error;
 import io.github.connellite.rdpproxy.i18n.Messages.State;
 
 @Controller
 public final class MainController {
+    private static final Logger log = LoggerFactory.getLogger(MainController.class);
     private final TunnelService tunnel;
     private final SettingsRepository store;
     private Stage stage;
@@ -44,32 +48,35 @@ public final class MainController {
         this.store = store;
     }
 
-    public void show(Stage window) {
+    public CompletableFuture<Void> show(Stage window) {
         stage = window;
         stage.setResizable(false);
         stage.setOnCloseRequest(event -> {
             event.consume();
             close();
         });
-        store.load().whenCompleteAsync((settings, failure) -> {
+        log.debug("Loading window settings");
+        return store.load().handleAsync((settings, failure) -> {
             writable = failure == null;
-            if (!writable) problem = Error.DATABASE;
-            try {
-                render(writable ? settings : Settings.defaults());
-                stage.show();
-            } catch (RuntimeException | LinkageError error) {
-                System.getLogger(MainController.class.getName()).log(System.Logger.Level.ERROR, "FXML", error);
-                Platform.exit();
+            if (!writable) {
+                log.error("Could not load SQLite settings, using defaults", failure);
+                problem = Error.DATABASE;
             }
+            render(writable ? settings : Settings.defaults());
+            log.debug("Showing JavaFX stage");
+            stage.show();
+            return null;
         }, Platform::runLater);
     }
 
     private void render(Settings s) {
+        log.debug("Loading translation bundle");
         messages = Messages.forLanguage(s.language());
         var loader = new FXMLLoader(getClass().getResource("/fxml/MainWindow.fxml"), messages.resources());
         loader.setController(this);
         Parent view;
         try {
+            log.debug("Loading MainWindow.fxml");
             view = loader.load();
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
@@ -89,6 +96,7 @@ public final class MainController {
             render(updated);
             save(updated);
         });
+        log.debug("FXML loaded, attaching scene and styles");
         stage.setTitle(messages.title());
         if (stage.getScene() == null) stage.setScene(new Scene(view));
         else stage.getScene().setRoot(view);
@@ -103,6 +111,7 @@ public final class MainController {
     }
 
     private void update() {
+        log.debug("Window state={}, problem={}", state, problem);
         fields.setDisable(state != State.STOPPED);
         start.setDisable(state != State.STOPPED);
         stop.setDisable(state != State.STARTING && state != State.RUNNING);
@@ -170,6 +179,7 @@ public final class MainController {
                 : java.util.concurrent.CompletableFuture.<Void>failedFuture(new IOException()))
             .whenCompleteAsync((ignored, failure) -> {
                 if (failure != null) {
+                    log.error("Could not finish shutdown", failure);
                     var discard = new ButtonType(messages.close(), ButtonBar.ButtonData.OK_DONE);
                     var cancel = new ButtonType(messages.cancel(), ButtonBar.ButtonData.CANCEL_CLOSE);
                     var alert = new Alert(Alert.AlertType.WARNING, messages.saveFailed(), discard, cancel);
@@ -183,6 +193,7 @@ public final class MainController {
                         return;
                     }
                 }
+                log.debug("Closing main window");
                 stage.hide();
             }, Platform::runLater);
     }

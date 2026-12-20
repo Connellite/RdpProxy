@@ -44,32 +44,8 @@ jobs:
           distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run tests and build application JAR
-        run: .\mvnw -B clean package
-
-      - name: Collect JavaFX metadata for Native Image
-        shell: pwsh
-        run: |
-          $jar = Get-Item target/rdpproxy-*.jar
-          $app = Start-Process -FilePath "$env:JAVA_HOME/bin/java.exe" -WindowStyle Hidden -PassThru -ArgumentList @(
-            '-agentlib:native-image-agent=config-output-dir=target/classes/META-INF/native-image/rdpproxy-trace',
-            '-jar', $jar.FullName, '--rdpproxy.data-dir=target/trace-data'
-          )
-          try {
-            for ($i = 0; $i -lt 150; $i++) {
-              Start-Sleep -Milliseconds 400
-              $app.Refresh()
-              if ($app.HasExited -or $app.MainWindowTitle -eq 'RdpProxy') { break }
-            }
-            if ($app.HasExited -or !$app.CloseMainWindow() -or !$app.WaitForExit(30000) -or $app.ExitCode -ne 0) {
-              throw 'JavaFX metadata collection failed'
-            }
-          } finally {
-            if (!$app.HasExited) { $app.Kill() }
-          }
-
-      - name: Build native executable
-        run: .\mvnw -B package -Pnative -DskipTests
+      - name: Run tests, trace JavaFX and build native executable
+        run: .\mvnw -B clean package -Pnative
 
       - name: Locate executable
         id: find_exe

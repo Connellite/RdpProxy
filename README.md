@@ -35,13 +35,17 @@ After building the JAR, run `.\installer\package-runtime.ps1` to create a Window
 
 ## GraalVM Native Image
 
-Use Windows x64, GraalVM JDK 25 with `native-image`, MSVC, and the Windows SDK. Open an x64 developer shell, set `JAVA_HOME` to the GraalVM directory, and run the following commands from the project root. The tracing step requires an interactive Windows desktop.
+Use Windows x64, GraalVM JDK 24 or 25 with `native-image`, MSVC, and the Windows SDK. Open an x64 developer shell and set `JAVA_HOME` to the GraalVM directory. Run these commands from the project root with an interactive Windows desktop.
 
 ```powershell
-.\mvnw.cmd clean package
-& "$env:JAVA_HOME/bin/java.exe" -agentlib:native-image-agent=config-output-dir=target/classes/META-INF/native-image/rdpproxy-trace -jar target/rdpproxy-1.0.0.jar --rdpproxy.data-dir=target/trace-data
-.\mvnw.cmd package -Pnative -DskipTests
+.\mvnw.cmd clean package -Pnative
 .\target\RdpProxy.exe
 ```
 
-The tracing agent collects JavaFX metadata directly from the running application. Close the window before running the native build. The `native` profile runs Spring AOT and Native Image. The Windows CI workflow automates tracing and packages the executable with Inno Setup.
+The native profile opens and closes the JavaFX window automatically to capture JNI calls, reflection, and resources before Spring AOT and Native Image run. The tracing JVM uses a separate database and log under `target/trace-data`. Tracing and the native executable both use software rendering.
+
+## Diagnostics
+
+Spring Boot writes application logs to `%LOCALAPPDATA%\RdpProxy\rdpproxy.log`. If `LOCALAPPDATA` is unset, the base directory defaults to `java.io.tmpdir`. The application package logs at DEBUG by default. To reduce verbosity, pass `--logging.level.io.github.connellite.rdpproxy=INFO`.
+
+If the window fails to open, check the last startup sequence and any exception stack trace. If there are no new entries, the failure may have happened before Spring Boot initialized logging.

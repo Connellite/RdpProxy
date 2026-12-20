@@ -4,3 +4,14 @@ spring:
     web-application-type: none
 rdpproxy:
   data-dir: data
+
+logging:
+  level:
+    io.github.connellite.rdpproxy: DEBUG
+  file:
+    name: "${LOCALAPPDATA:${java.io.tmpdir}}/RdpProxy/rdpproxy.log"
+  logback:
+    rollingpolicy:
+      max-file-size: 5MB
+      max-history: 7
+      total-size-cap: 25MB

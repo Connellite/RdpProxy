@@ -12,6 +12,8 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.proxy.ProxyConnectionEvent;
 import io.netty.handler.proxy.Socks5ProxyHandler;
 import io.netty.resolver.NoopAddressResolverGroup;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.net.*;
@@ -20,6 +22,7 @@ import java.util.function.Consumer;
 
 @Service
 public final class TunnelService implements AutoCloseable {
+    private static final Logger log = LoggerFactory.getLogger(TunnelService.class);
     private static final int TIMEOUT = 15_000;
     private final EventLoopGroup loops = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
     private final EventLoop loop = loops.next();
@@ -39,6 +42,7 @@ public final class TunnelService implements AutoCloseable {
         }
 
         void bind(InetSocketAddress local) {
+            log.debug("Binding TCP listener");
             var listener = new ServerBootstrap().group(loops).channel(NioServerSocketChannel.class)
                 .childOption(ChannelOption.AUTO_READ, false)
                 .childOption(ChannelOption.TCP_NODELAY, true)
@@ -59,11 +63,13 @@ public final class TunnelService implements AutoCloseable {
             if (current == this) {
                 current = null;
                 channels.close();
+                log.warn("Listener startup failed: {}", error.getClass().getSimpleName());
                 started.completeExceptionally(error);
             }
         }
 
         void connect(Channel client) {
+            log.debug("Negotiating SOCKS5 for channel {}", client.id());
             var socks = new Socks5ProxyHandler(proxy, settings.user(), settings.password());
             socks.setConnectTimeoutMillis(TIMEOUT);
             var target = InetSocketAddress.createUnresolved(Settings.host(settings.target()),
@@ -78,6 +84,7 @@ public final class TunnelService implements AutoCloseable {
                         channel.pipeline().addLast(socks, new RelayHandler(client) {
                             @Override public void userEventTriggered(ChannelHandlerContext ctx, Object event) {
                                 if (event instanceof ProxyConnectionEvent && current == Run.this) {
+                                    log.debug("SOCKS5 tunnel established for channel {}", client.id());
                                     sessionStatus.accept(true);
                                     client.read();
                                     ctx.read();
@@ -85,6 +92,7 @@ public final class TunnelService implements AutoCloseable {
                             }
 
                             @Override public void exceptionCaught(ChannelHandlerContext ctx, Throwable error) {
+                                log.debug("Channel {} failed: {}", client.id(), error.getClass().getSimpleName());
                                 if (current == Run.this) sessionStatus.accept(false);
                                 super.exceptionCaught(ctx, error);
                             }
@@ -111,6 +119,7 @@ public final class TunnelService implements AutoCloseable {
                 run.started.completeExceptionally(new IllegalStateException());
                 return;
             }
+            log.debug("Resolving listener and SOCKS5 addresses");
             current = run;
             // Keep name resolution off both the FX thread and Netty's event loop.
             CompletableFuture.supplyAsync(() -> {
@@ -136,6 +145,7 @@ public final class TunnelService implements AutoCloseable {
                 result.complete(null);
                 return;
             }
+            log.debug("Stopping listener, closing {} channels", run.channels.size());
             run.started.cancel(false);
             run.channels.close().addListener(done -> {
                 if (done.isSuccess()) result.complete(null);
@@ -149,6 +159,7 @@ public final class TunnelService implements AutoCloseable {
         try {
             stop().join();
         } finally {
+            log.debug("Shutting down resolver and Netty event loop");
             resolver.shutdownNow();
             loops.shutdownGracefully(0, 3, TimeUnit.SECONDS).syncUninterruptibly();
         }
