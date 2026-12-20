@@ -194,8 +194,19 @@
                 <!-- Include full stack traces for easier debugging -->
                 <buildArg>-H:+ReportExceptionStackTraces</buildArg>
 
-                <!-- Temporary console build for diagnosing failures before Spring logging starts. -->
-                <buildArg>-H:NativeLinkerOption=/SUBSYSTEM:CONSOLE</buildArg>
+                <!--
+                  Instructs the Windows linker to build the executable
+                  as a GUI application instead of a console application (no console at runtime)
+                -->
+                <buildArg>-H:NativeLinkerOption=/SUBSYSTEM:WINDOWS</buildArg>
+
+                <!--
+                  Overrides the default entry point expected by the Windows GUI subsystem.
+                  Normally, GUI apps require a WinMain entry point, but GraalVM generates
+                  a standard main method. This forces the linker to use mainCRTStartup,
+                  allowing the application to start correctly without requiring WinMain.
+                -->
+                <buildArg>-H:NativeLinkerOption=/ENTRY:mainCRTStartup</buildArg>
 
                 <!-- Bundle static resources matching this pattern into the binary -->
                 <buildArg>-H:IncludeLocales=en,ru,zh</buildArg>
