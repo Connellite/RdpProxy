@@ -29,10 +29,6 @@ Set `JAVA_HOME` to your JDK 21 directory. Run these commands in PowerShell from 
 & "$env:JAVA_HOME/bin/java.exe" -jar target/rdpproxy-1.0.0.jar
 ```
 
-### Portable Windows package
-
-After building the JAR, run `.\installer\package-runtime.ps1` to create a Windows package with a bundled JVM. Extract the entire `target/RdpProxy-windows.zip` archive to a writable folder and run `RdpProxy\RdpProxy.exe`. Keep the `app` and `runtime` folders alongside the executable.
-
 ## GraalVM Native Image
 
 This project uses [Spring Boot 3.5](https://docs.spring.io/spring-boot/3.5/system-requirements.html) with GraalVM Community JDK 24 for Windows Native Image. The JVM bytecode target remains Java 21.
@@ -47,6 +43,16 @@ native-image.cmd --version
 ```
 
 The native profile opens and closes the JavaFX window automatically to capture JNI calls, reflection, and resources before Spring AOT and Native Image run. The tracing JVM uses a separate database and log under `target/trace-data`. Tracing and the native executable both use software rendering.
+
+### Windows installer
+
+After the native executable is built, compile the Inno Setup script:
+
+```powershell
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\installer.iss
+```
+
+The installer is written to `target\RdpProxy Desktop Installer.exe`. It installs `RdpProxy.exe` into `%LOCALAPPDATA%\RdpProxy` without administrator rights.
 
 ## Diagnostics
 
