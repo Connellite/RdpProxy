@@ -12,7 +12,8 @@ public class I18nNativeConfiguration {
     static final class Hints implements RuntimeHintsRegistrar {
         @Override
         public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
-            hints.resources().registerResourceBundle("i18n.messages");
+            // GraalVM 24 expects a glob for every resource. The native profile registers the bundle.
+            // hints.resources().registerResourceBundle("i18n.messages");
             hints.resources().registerPattern("i18n/*.properties");
         }
     }

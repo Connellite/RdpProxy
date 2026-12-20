@@ -164,6 +164,7 @@
 
                 <!-- Bundle static resources matching this pattern into the binary -->
                 <buildArg>-H:IncludeLocales=en,ru,zh</buildArg>
+                <buildArg>-H:IncludeResourceBundles=i18n.messages</buildArg>
                 <buildArg>-H:IncludeResources=application.*\.yml</buildArg>
               </buildArgs>
             </configuration>
