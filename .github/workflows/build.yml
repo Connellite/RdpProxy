@@ -62,7 +62,10 @@ jobs:
         shell: pwsh
         run: |
           $dir = New-Item -ItemType Directory -Path target/native-check -Force
-          $app = Start-Process -FilePath (Resolve-Path target/RdpProxy.exe) -WorkingDirectory $dir.FullName -PassThru
+          $log = Join-Path $dir.FullName 'application.log'
+          $stderr = Join-Path $dir.FullName 'stderr.log'
+          $app = Start-Process -FilePath (Resolve-Path target/RdpProxy.exe) -WorkingDirectory $dir.FullName `
+            -ArgumentList '--logging.file.name=application.log' -RedirectStandardError $stderr -PassThru
           try {
             for ($i = 0; $i -lt 100; $i++) {
               Start-Sleep -Milliseconds 300
@@ -76,6 +79,12 @@ jobs:
               throw 'Native app failed to close'
             }
             Get-Item -LiteralPath target/native-check/data/rdpproxy.db -ErrorAction Stop
+            # JavaFX can report a failed native callback and still exit with code zero.
+            $errors = Select-String -LiteralPath $log, $stderr -Pattern 'Unhandled JavaFX exception|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError' -ErrorAction Stop
+            if ($errors) {
+              $errors | ForEach-Object { Write-Host $_.Line }
+              throw 'JavaFX reported an error during the native window lifecycle'
+            }
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
